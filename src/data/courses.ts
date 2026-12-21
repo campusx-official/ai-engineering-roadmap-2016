@@ -16,6 +16,12 @@ export interface Course {
   url?: string;
   /** Where the course lives, when it is not a CampusX One catalog item. */
   source?: string;
+  /**
+   * When set, clicking the card asks whether the learner is a CampusX One
+   * member before sending them anywhere: members go to `memberUrl`, everyone
+   * else to `guestUrl`.
+   */
+  gate?: { memberUrl: string; guestUrl: string };
 }
 
 export const CAMPUSX_ONE_URL = 'https://learnwith.campusx.in/#cxo-pricing';
@@ -29,11 +35,15 @@ const DSMP_URL =
 const AGENTIC_CODING_URL =
   'https://www.youtube.com/playlist?list=PLKnIA16_RmvaYH3poI0oJvbDF4zEvpq8W';
 
+/** Members open the course in their CampusX dashboard; non-members are pointed at CampusX One. */
+const memberGate = (memberUrl: string) => ({ memberUrl, guestUrl: CAMPUSX_ONE_URL });
+const ACTIVE_COURSE = 'https://learnwith.campusx.in/t/u/activeCourses/';
+
 export const coursesByLevel: Record<number, Course[]> = {
   0: [
-    { title: 'Python', status: 'live', url: DSMP_URL },
-    { title: 'Git & GitHub', status: 'live', url: DSMP_URL },
-    { title: 'SQL', status: 'live', url: DSMP_URL },
+    { title: 'Python', status: 'live', url: DSMP_URL, gate: memberGate(`${ACTIVE_COURSE}68131aa175c10911ed4a1571`) },
+    { title: 'Git & GitHub', status: 'live', url: DSMP_URL, gate: memberGate(`${ACTIVE_COURSE}6835e7644ecea51b14a38eca`) },
+    { title: 'SQL', status: 'live', url: DSMP_URL, gate: memberGate(`${ACTIVE_COURSE}6813a64f52e5360f6c0ea19a`) },
     {
       title: 'Docker',
       status: 'live',
@@ -58,29 +68,112 @@ export const coursesByLevel: Record<number, Course[]> = {
   ],
   1: [{ title: 'LLM 101', status: 'soon' }],
   2: [
-    { title: 'GenAI using LangChain', status: 'live' },
-    { title: 'GenAI using Open Source Models', status: 'live' },
-    { title: 'GenAI using Gemini', status: 'live' },
+    {
+      title: 'GenAI using LangChain',
+      status: 'live',
+      gate: memberGate(`${ACTIVE_COURSE}6914618bbb9f4434b9a63317`),
+    },
+    {
+      title: 'GenAI using Ollama',
+      status: 'live',
+      gate: memberGate('https://learnwith.campusx.in/courses/GenAI-using-Ollama-68eec843d5d88122b615c7f5'),
+    },
+    {
+      title: 'GenAI using Gemini',
+      status: 'live',
+      gate: memberGate('https://learnwith.campusx.in/courses/Gemini-68bdfc5cf3c1fb6f1ccffa17'),
+    },
   ],
-  3: [{ title: 'Prompt Engineering', status: 'live' }],
-  4: [{ title: 'Advanced RAG', status: 'live' }],
+  3: [
+    {
+      title: 'Prompt Engineering',
+      status: 'live',
+      gate: memberGate('https://learnwith.campusx.in/courses/Prompt-Engineering-69c6bfb7057c030804e79414'),
+    },
+  ],
+  4: [
+    {
+      title: 'Advanced RAG',
+      status: 'live',
+      url: 'https://learnwith.campusx.in/courses/Advanced-RAG-69d8037290a183fe36833265',
+    },
+  ],
   5: [
-    { title: 'LangGraph', status: 'live', note: 'notes' },
-    { title: 'CrewAI', status: 'live' },
-    { title: 'Agno', status: 'live' },
-    { title: 'MCP', status: 'live', note: 'notes' },
+    {
+      title: 'LangGraph',
+      status: 'live',
+      url: 'https://www.youtube.com/watch?v=yC36gN-rqjo&list=PLKnIA16_RmvYsvB8qkUQuJmJNuiCUJFPL',
+      source: 'YouTube playlist',
+    },
+    {
+      title: 'CrewAI',
+      status: 'live',
+      url: 'https://learnwith.campusx.in/courses/Crew-AI-69429a87572d8008545948a0',
+    },
+    {
+      title: 'Agno',
+      status: 'live',
+      url: 'https://learnwith.campusx.in/courses/Agno-6919701d4f18c62af9889827',
+    },
+    {
+      title: 'MCP',
+      status: 'live',
+      url: 'https://www.youtube.com/watch?v=3_TN1i3MTEU&list=PLKnIA16_Rmva_oZ9F4ayUu9qcWgF7Fyc0',
+      source: 'YouTube playlist',
+    },
     { title: 'Building Multi-Agent Systems', status: 'soon' },
-    { title: 'AI Agents using Google ADK', status: 'soon' },
-    { title: 'Memory in LLMs', status: 'soon' },
+    {
+      title: 'AI Agents using Google ADK',
+      status: 'live',
+      url: 'https://www.youtube.com/playlist?list=PLC9glLK7aJd4',
+      source: 'YouTube playlist',
+    },
+    {
+      title: 'Memory in LLMs',
+      status: 'live',
+      url: 'https://www.youtube.com/playlist?list=PLKnIA16_RmvbtL3dyYE7s-GFna48trwfK',
+      source: 'YouTube playlist',
+    },
   ],
-  6: [{ title: 'Context Engineering', status: 'soon' }],
-  7: [{ title: 'LLM Evaluations', status: 'soon' }],
-  8: [{ title: 'LLM Guardrails', status: 'soon' }],
+  6: [
+    {
+      title: 'Context Engineering',
+      status: 'live',
+      url: 'https://learnwith.campusx.in/courses/Context-Engineering-6a685f079fdb4b9863274003',
+    },
+  ],
+  7: [
+    {
+      title: 'LLM Evaluations',
+      status: 'live',
+      url: 'https://www.youtube.com/watch?v=6W92_t9FveA&list=PLEneLIDJFpcA',
+      source: 'YouTube playlist',
+    },
+  ],
+  8: [
+    {
+      title: 'AI Security & Guardrails',
+      status: 'live',
+      url: 'https://learnwith.campusx.in/courses/AI-Security--Guardrails-6ad0c6fb17f468ce3c894053',
+    },
+  ],
   9: [{ title: 'AI System Design', status: 'soon' }],
-  10: [{ title: 'LLMOps', status: 'soon' }],
+  10: [
+    {
+      title: 'LLMOps',
+      status: 'live',
+      url: 'https://learnwith.campusx.in/courses/Large-Language-Model-Operations--LLMOps-6ae5a578384da1c0291e95ea',
+    },
+  ],
   /* Level 12 is LLM 101 for the other modalities, so it maps to the same course. */
   12: [{ title: 'LLM 101', status: 'soon' }],
-  15: [{ title: 'AI Engineer Interview Prep', status: 'live' }],
+  15: [
+    {
+      title: 'AI Engineer Interview Prep',
+      status: 'live',
+      gate: memberGate(`${ACTIVE_COURSE}6aa3e8bbe3fb312a250aa9d3`),
+    },
+  ],
 };
 
 export const coursesFor = (level: number): Course[] => coursesByLevel[level] ?? [];

@@ -9,13 +9,21 @@ interface Props {
 const { course, levelNumber } = Astro.props;
 const soon = course.status === 'soon';
 const href = course.url ?? CAMPUSX_ONE_URL;
+const gate = course.gate;
+const Tag = gate ? 'button' : 'a';
+const dialogId = gate
+  ? `gate-${levelNumber}-${course.title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`
+  : undefined;
 ---
 
-<a
+<Tag
   class={`cc ${soon ? 'cc--soon' : ''}`}
-  href={href}
-  target="_blank"
-  rel="noopener noreferrer"
+  href={gate ? undefined : href}
+  target={gate ? undefined : '_blank'}
+  rel={gate ? undefined : 'noopener noreferrer'}
+  type={gate ? 'button' : undefined}
+  aria-haspopup={gate ? 'dialog' : undefined}
+  data-gate-open={dialogId}
   data-track="campusx_course_click"
   data-track-data={`${levelNumber}:${course.title}`}
 >
@@ -28,7 +36,63 @@ const href = course.url ?? CAMPUSX_ONE_URL;
     </span>
   </span>
   <Icon name="arrow-up-right" size={15} class="cc__go" />
-</a>
+</Tag>
+
+{gate && (
+  <dialog class="gate" id={dialogId} aria-labelledby={`${dialogId}-h`}>
+    <button class="gate__close" type="button" data-gate-close aria-label="Close">
+      <Icon name="x" size={18} />
+    </button>
+    <p class="gate__eyebrow">{course.title}</p>
+    <h2 class="gate__title" id={`${dialogId}-h`}>Are you a CampusX One member?</h2>
+    <p class="gate__text">Members can open the course right away. Not a member yet? See what CampusX One includes.</p>
+    <div class="gate__actions">
+      <a
+        class="gate__btn gate__btn--primary"
+        href={gate.memberUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-gate-close
+        data-track="campusx_gate_member"
+        data-track-data={`${levelNumber}:${course.title}`}
+      >
+        Yes, open the course
+        <Icon name="arrow-up-right" size={15} />
+      </a>
+      <a
+        class="gate__btn"
+        href={gate.guestUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        data-gate-close
+        data-track="campusx_gate_guest"
+        data-track-data={`${levelNumber}:${course.title}`}
+      >
+        No, explore CampusX One
+        <Icon name="arrow-up-right" size={15} />
+      </a>
+    </div>
+  </dialog>
+)}
+
+<script>
+  /* Gated course cards open a native <dialog>: focus trap, Esc to close and
+     the backdrop come from the browser. Clicking the backdrop also closes. */
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement | null;
+    const opener = target?.closest<HTMLElement>('[data-gate-open]');
+    if (opener?.dataset.gateOpen) {
+      (document.getElementById(opener.dataset.gateOpen) as HTMLDialogElement | null)?.showModal();
+      return;
+    }
+    const closer = target?.closest<HTMLElement>('[data-gate-close]');
+    if (closer) {
+      closer.closest('dialog')?.close();
+      return;
+    }
+    if (target instanceof HTMLDialogElement && target.classList.contains('gate')) target.close();
+  });
+</script>
 
 <style>
   .cc {
@@ -84,6 +148,85 @@ const href = course.url ?? CAMPUSX_ONE_URL;
 
   .cc__go { margin-left: auto; flex: none; color: var(--cx-g500); }
   .cc:hover .cc__go { color: var(--cx-purple); }
+
+  button.cc {
+    width: 100%;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  /* ---------- member gate modal ---------- */
+  .gate {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    height: fit-content;
+    width: min(440px, calc(100vw - 32px));
+    padding: 28px 24px 24px;
+    border: 1px solid var(--cx-border);
+    border-radius: 20px;
+    background: #fff;
+    color: var(--cx-ink);
+    box-shadow: 0 24px 64px rgba(15, 15, 20, 0.18);
+  }
+  .gate::backdrop { background: rgba(15, 15, 20, 0.45); }
+  .gate__close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--cx-g600);
+    cursor: pointer;
+  }
+  .gate__close:hover { background: var(--cx-gray); color: var(--cx-ink); }
+  .gate__eyebrow {
+    margin: 0 0 8px;
+    font-family: var(--cx-font-mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--cx-purple);
+  }
+  .gate__title {
+    margin: 0 0 8px;
+    font-family: var(--cx-font-display);
+    font-weight: 700;
+    font-size: 22px;
+    letter-spacing: -0.02em;
+  }
+  .gate__text { margin: 0 0 20px; font-size: 15px; line-height: 1.6; color: var(--cx-g600); }
+  .gate__actions { display: flex; flex-direction: column; gap: 10px; }
+  .gate__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 13px 18px;
+    border: 1px solid var(--cx-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--cx-ink);
+    font-family: var(--cx-font-body);
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: border-color 0.18s ease, background 0.18s ease;
+  }
+  .gate__btn:hover { border-color: var(--cx-purple); }
+  .gate__btn--primary {
+    background: var(--cx-purple);
+    border-color: var(--cx-purple);
+    color: #fff;
+    box-shadow: 0 10px 28px rgba(108, 92, 231, 0.25);
+  }
+  .gate__btn--primary:hover { background: var(--cx-purple-hover); border-color: var(--cx-purple-hover); }
 
   @media (prefers-reduced-motion: reduce) {
     .cc { transition: border-color 0.18s ease; }
